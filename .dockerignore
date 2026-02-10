@@ -1,0 +1,8 @@
+node_modules
+.git
+.output
+.tanstack
+.content-collections
+.vscode
+.env*
+drizzle
