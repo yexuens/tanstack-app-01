@@ -14,7 +14,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DATABASE_URL: postgresql://username:password@postgres:5432/mydb
+      DATABASE_URL: postgresql://username:password@postgres:5432/mydb?sslmode=disable
       NODE_ENV: production
     depends_on:
       postgres:
