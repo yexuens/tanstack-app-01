@@ -1,0 +1,42 @@
+# ============================================
+# 🖥️ 线上服务器部署专用 docker-compose
+# ============================================
+# 使用方法:
+#   1. 将此文件上传到服务器
+#   2. 登录阿里云镜像仓库: docker login registry.cn-hangzhou.aliyuncs.com
+#   3. 启动: docker compose -f docker-compose.prod.yml up -d
+# ============================================
+services:
+  app:
+    image: registry.cn-hangzhou.aliyuncs.com/yexue/demo:0.1
+    container_name: tanstack-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://username:password@postgres:5432/mydb
+      NODE_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: tanstack-app-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: username
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U username -d mydb" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
